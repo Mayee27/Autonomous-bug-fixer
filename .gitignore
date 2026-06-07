@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+.env
+*.egg-info/
+dist/
+.pytest_cache/
+node_modules/
+phase2/frontend/dist/
+.env
+.env.example 

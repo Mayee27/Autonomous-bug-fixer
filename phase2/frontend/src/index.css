@@ -1,0 +1,30 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #080c0f;
+  --surface: #0e1419;
+  --surface2: #151c23;
+  --border: #1e2a35;
+  --border2: #243040;
+  --accent: #00ff88;
+  --accent2: #00ccff;
+  --accent3: #ff4466;
+  --text: #e8f0f8;
+  --text2: #7a9ab5;
+  --text3: #445566;
+  --font-mono: 'Space Mono', monospace;
+  --font-sans: 'Syne', sans-serif;
+}
+
+html, body, #root {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+::selection { background: var(--accent); color: var(--bg); }
