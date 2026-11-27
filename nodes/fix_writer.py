@@ -1,13 +1,16 @@
 """
 Node 4: Fix Writer
 ------------------
-Takes the buggy file + bug explanation and rewrites
-the file with the fix applied.
+Takes the buggy file + bug explanation and produces a fix.
 This is the core "coding" agent.
+
+The model returns a LINE-RANGE PATCH (not the whole file). The patch is applied
+to the full file on disk, so large files can no longer be truncated.
 """
 
 from langchain_groq import ChatGroq
 from state import BugFixerState
+from tools.patch_tools import get_window, parse_patch_response, apply_line_patch
 
 llm = ChatGroq(model="llama-3.3-70b-versatile", temperature=0)
 
@@ -16,11 +19,14 @@ def fix_writer_node(state: BugFixerState) -> BugFixerState:
     """
     INPUT : buggy_file, buggy_file_content, bug_explanation,
             issue_title, issue_body
-    OUTPUT: fixed_code, fix_explanation
+    OUTPUT: fixed_code (full new file content), fix_explanation
     """
     print("\n" + "="*60)
     print("🔧 STEP 4: Writing the Fix")
     print("="*60)
+
+    original = state["buggy_file_content"]
+    lo, hi, window = get_window(original, state["bug_line_numbers"])
 
     prompt = f"""You are an expert software engineer fixing a bug.
 
@@ -30,38 +36,38 @@ Description: {state['issue_body'][:600]}
 Bug explanation: {state['bug_explanation']}
 Bug location: {state['buggy_file']} (around {state['bug_line_numbers']})
 
-Current file content:
+Here are lines {lo}-{hi} of the file, each prefixed with its line number:
 ```
-{state['buggy_file_content'][:4000]}
+{window}
 ```
 
-Write the COMPLETE fixed version of this file.
+Write a patch that replaces a range of these lines with corrected code.
 Rules:
 1. Fix ONLY the bug — do not refactor or change unrelated code
-2. Return the COMPLETE file content, not just the changed lines
-3. Add a brief comment near the fix explaining what you changed
-4. Preserve all existing imports, functions, and logic
+2. start_line and end_line must be between {lo} and {hi} (inclusive)
+3. "replacement" is the new code for that range ONLY, WITHOUT the line-number
+   prefixes, keeping the original indentation
+4. Add a brief comment near the fix explaining what you changed
 
 Respond with ONLY a JSON object:
 {{
-  "fixed_code": "complete fixed file content here",
+  "start_line": 12,
+  "end_line": 15,
+  "replacement": "corrected code replacing lines 12-15",
   "fix_explanation": "one paragraph explaining what you changed and why"
 }}"""
 
     try:
         response = llm.invoke(prompt)
-        import json
+        patch = parse_patch_response(response.content, lo, hi)
 
-        content = response.content.strip()
-        content = content.replace("```json", "").replace("```", "").strip()
-        # Fix control characters in JSON
-        import re
-        result = json.loads(content, strict=False)
+        fixed_code = apply_line_patch(
+            original, patch["start_line"], patch["end_line"], patch["replacement"]
+        )
+        fix_explanation = patch["fix_explanation"]
 
-        fixed_code = result.get("fixed_code", "")
-        fix_explanation = result.get("fix_explanation", "")
-
-        print(f"  ✅ Fix written ({len(fixed_code)} chars)")
+        print(f"  ✅ Patched lines {patch['start_line']}-{patch['end_line']} "
+              f"(file is {len(fixed_code)} chars)")
         print(f"  💬 {fix_explanation[:120]}...")
 
         # Write the fix to disk immediately
@@ -81,7 +87,7 @@ Respond with ONLY a JSON object:
         return {
             **state,
             "error_message": str(e),
-            "fixed_code": state["buggy_file_content"],  # fallback to original
+            "fixed_code": original,  # fallback to original
             "fix_explanation": f"Fix generation failed: {e}",
             "fix_attempts": state.get("fix_attempts", 0) + 1,
         }

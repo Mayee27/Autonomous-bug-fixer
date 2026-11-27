@@ -7,5 +7,4 @@ dist/
 .pytest_cache/
 node_modules/
 phase2/frontend/dist/
-.env
-.env.example 
+.env 

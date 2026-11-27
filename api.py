@@ -65,7 +65,7 @@ async def run_agent_stream(issue_url: str, github_token: str) -> AsyncGenerator[
     from nodes.fix_rewriter import fix_rewriter_node
     from nodes.pr_opener import pr_opener_node
 
-    MAX_ATTEMPTS = 3
+    from graph import MAX_FIX_ATTEMPTS as MAX_ATTEMPTS  # single source of truth
 
     # Initial state
     state = {

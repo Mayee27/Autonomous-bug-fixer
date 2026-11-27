@@ -1,8 +1,11 @@
 """
 Sandbox Tools
 -------------
-Runs tests safely inside the cloned repo directory.
-We never execute code outside the repo folder.
+Runs the target repo's tests with the cloned repo as the working directory.
+
+NOTE: this is NOT a security sandbox. The tests run as a normal subprocess on
+the host, so only point the agent at repositories you trust. Isolating this in
+a container (no network, resource limits) is on the roadmap.
 """
 
 import os

@@ -1,5 +1,7 @@
 # 🤖 Autonomous Bug Fixer
 
+[![CI](https://github.com/Mayee27/Autonomous-bug-fixer/actions/workflows/ci.yml/badge.svg)](https://github.com/Mayee27/Autonomous-bug-fixer/actions/workflows/ci.yml)
+
 A LangGraph-powered agent that reads a GitHub issue, finds the bug in the codebase, writes a fix, runs tests, self-corrects if needed, and opens a Pull Request — fully autonomously.
 
 ---
@@ -89,7 +91,7 @@ cp .env.example .env
 
 Edit `.env`:
 ```
-OPENAI_API_KEY=sk-...
+GROQ_API_KEY=gsk_...   # free key from https://console.groq.com
 GITHUB_TOKEN=ghp_...
 ```
 
@@ -104,6 +106,13 @@ python main.py
 # Direct mode
 python main.py --issue https://github.com/owner/repo/issues/42
 ```
+
+### 4. Run the tests
+```bash
+python -m pytest
+```
+No API keys needed: the LLM is mocked. The tests cover the patch logic (including
+large files), the retry router, the fix nodes and the test-runner sandbox.
 
 ---
 
@@ -124,8 +133,11 @@ autonomous-bug-fixer/
 │   └── pr_opener.py           # Creates branch + opens PR
 ├── tools/
 │   ├── github_tools.py        # GitHub API wrapper
-│   └── sandbox_tools.py       # Safe code execution
+│   ├── patch_tools.py         # Applies the LLM's line-range patch to the full file
+│   └── sandbox_tools.py       # Runs the repo tests (not container-isolated yet)
 ├── .env.example
+├── tests/                     # pytest suite (LLM mocked)
+├── .github/workflows/ci.yml   # runs the tests on every push/PR
 └── requirements.txt
 ```
 
@@ -149,14 +161,17 @@ autonomous-bug-fixer/
 - Works best on Python repos with pytest
 - Large repos (1000+ files) may hit context limits
 - Requires write access to the repo to open PRs
-- GPT-4o required (weaker models struggle with code fixes)
+- Uses Llama 3.3 70B via Groq; smaller models struggle with code fixes
+- Fixes are applied as line-range patches, so large files are safe, but the bug
+  localizer only sees the first ~2000 characters of each candidate file
+- Tests run directly on the host (no container isolation yet), so only run it on repos you trust
 
 ---
 
 ## 🛣️ Roadmap (Phase 2)
 
-- [ ] FastAPI backend + React web UI
+- [x] FastAPI backend + React web UI
 - [ ] Support for JavaScript/TypeScript repos
 - [ ] Webhook trigger (auto-run on new issues)
-- [ ] Deploy on Railway
+- [x] Deployed (Render)
 - [ ] Slack notification when PR is opened
