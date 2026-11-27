@@ -7,7 +7,7 @@ and opens a Pull Request on GitHub.
 """
 
 from state import BugFixerState
-from tools.github_tools import create_branch_and_pr
+from tools.github_tools import create_branch_and_pr, redact
 
 
 def pr_opener_node(state: BugFixerState) -> BugFixerState:
@@ -40,6 +40,7 @@ def pr_opener_node(state: BugFixerState) -> BugFixerState:
             issue_title=state["issue_title"],
             fix_explanation=state["fix_explanation"],
             tests_passed=state["tests_passed"],
+            known_failures=state.get("known_failures", []),
         )
 
         print(f"\n  🎉 Pull Request opened!")
@@ -53,11 +54,12 @@ def pr_opener_node(state: BugFixerState) -> BugFixerState:
         }
 
     except Exception as e:
-        print(f"  ❌ Failed to open PR: {e}")
+        reason = redact(e, state.get("github_token"))
+        print(f"  ❌ Failed to open PR: {reason}")
         print(f"  💡 Fix is ready locally at: {state['repo_local_path']}/{state['buggy_file']}")
         return {
             **state,
             "branch_name": branch_name,
-            "error_message": str(e),
+            "error_message": reason,
             "is_finished": True,
         }

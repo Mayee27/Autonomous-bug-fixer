@@ -11,6 +11,7 @@ to the full file on disk, so large files can no longer be truncated.
 from config import get_llm
 from state import BugFixerState
 from tools.patch_tools import get_window, parse_patch_response, apply_line_patch
+from tools.sandbox_tools import detect_test_command, run_tests, parse_failures
 
 llm = get_llm()
 
@@ -27,6 +28,16 @@ def fix_writer_node(state: BugFixerState) -> BugFixerState:
 
     original = state["buggy_file_content"]
     lo, hi, window = get_window(original, state["bug_line_numbers"])
+
+    # Record which tests already fail BEFORE we change anything, so unrelated
+    # failures don't count against the fix (or tempt the model to "fix" them).
+    baseline = state.get("baseline_failures")
+    if baseline is None:
+        cmd = state.get("test_command") or detect_test_command(state["repo_local_path"])
+        print(f"  📏 Recording baseline test failures ({cmd})")
+        baseline = parse_failures(run_tests(state["repo_local_path"], cmd, timeout=60)["full_output"])
+        print(f"  📏 Already failing before the fix: {baseline or 'none'}")
+        state = {**state, "baseline_failures": baseline}
 
     prompt = f"""You are an expert software engineer fixing a bug.
 

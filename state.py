@@ -40,6 +40,8 @@ class BugFixerState(TypedDict):
     test_output: str                # raw output from running tests
     tests_passed: bool              # True / False
     test_command: str               # e.g. "pytest" or "npm test"
+    baseline_failures: List[str]    # tests already failing BEFORE the fix (not our fault)
+    known_failures: List[str]       # of those, the ones still failing after the fix
 
     # ── PR (filled by PR Opener) ────────────────────────
     pr_url: str                     # URL of the opened PR

@@ -12,7 +12,7 @@ export default function ResultCard({ result, status, onReset }) {
     </div>
   )
 
-  const { pr_url, tests_passed, fix_attempts, buggy_file, bug_explanation, fix_explanation } = result
+  const { pr_url, tests_passed, fix_attempts, buggy_file, bug_explanation, fix_explanation, known_failures, error } = result
 
   return (
     <div className="result">
@@ -36,6 +36,14 @@ export default function ResultCard({ result, status, onReset }) {
         </a>
       )}
 
+      {/* Why the PR failed */}
+      {!pr_url && error && (
+        <div className="explain-block">
+          <div className="explain-label">⚠️ WHY THE PR COULD NOT BE OPENED</div>
+          <p className="explain-text">{error}</p>
+        </div>
+      )}
+
       {/* Stats row */}
       <div className="stats-row">
         <div className="stat">
@@ -53,6 +61,14 @@ export default function ResultCard({ result, status, onReset }) {
           <div className="stat-val file">{buggy_file?.split('/').pop() || '—'}</div>
         </div>
       </div>
+
+      {/* Tests that were already failing before the fix */}
+      {known_failures?.length > 0 && (
+        <div className="explain-block">
+          <div className="explain-label">ℹ️ ALREADY FAILING BEFORE THE FIX (UNRELATED)</div>
+          <p className="explain-text">{known_failures.join(', ')}</p>
+        </div>
+      )}
 
       {/* Bug explanation */}
       {bug_explanation && (

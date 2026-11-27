@@ -57,6 +57,10 @@ Test failure output:
 {state['test_output'][:1500]}
 ```
 
+These tests were ALREADY failing before any change was made. They are unrelated
+to this issue, so do NOT try to fix them and do NOT add code just to satisfy them:
+{', '.join(state.get('baseline_failures') or []) or 'none'}
+
 Analyze WHY the tests are failing and write an improved fix.
 Write a NEW patch against the ORIGINAL lines shown above (not against your previous attempt).
 

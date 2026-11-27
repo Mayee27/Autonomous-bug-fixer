@@ -201,10 +201,12 @@ async def run_agent_stream(issue_url: str, github_token: str) -> AsyncGenerator[
             "bug_explanation": state.get("bug_explanation", ""),
             "fix_explanation": state.get("fix_explanation", ""),
             "error": state.get("error_message", ""),
+            "known_failures": state.get("known_failures", []),
         })
 
     except Exception as e:
-        yield make_event("error", {"message": str(e)})
+        message = str(e).replace(github_token, "***") if github_token else str(e)
+        yield make_event("error", {"message": message})
 
 
 # ─────────────────────────────────────────────

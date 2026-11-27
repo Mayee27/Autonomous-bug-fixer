@@ -7,7 +7,7 @@ This result feeds into the router — pass → PR, fail → rewrite.
 """
 
 from state import BugFixerState
-from tools.sandbox_tools import detect_test_command, run_tests
+from tools.sandbox_tools import detect_test_command, run_tests, parse_failures, judge_results
 
 
 def test_runner_node(state: BugFixerState) -> BugFixerState:
@@ -32,9 +32,20 @@ def test_runner_node(state: BugFixerState) -> BugFixerState:
     output_preview = result["output"][:400]
     print(f"\n  📄 Test output preview:\n  {output_preview}\n")
 
+    failures = parse_failures(result["full_output"])
+    verdict = judge_results(result["passed"], failures, state.get("baseline_failures", []))
+
+    if verdict["fixed"]:
+        print(f"  ✅ Now passing (were failing before): {', '.join(verdict['fixed'])}")
+    if verdict["new"]:
+        print(f"  ❌ NEW failures caused by the fix: {', '.join(verdict['new'])}")
+    if verdict["known"]:
+        print(f"  ℹ️  Already failing before the fix (unrelated): {', '.join(verdict['known'])}")
+
     return {
         **state,
         "test_output": result["output"],
-        "tests_passed": result["passed"],
+        "tests_passed": verdict["passed"],
+        "known_failures": verdict["known"],
         "test_command": test_command,
     }

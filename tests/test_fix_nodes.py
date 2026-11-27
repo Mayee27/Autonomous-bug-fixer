@@ -25,6 +25,13 @@ def _big_source():
     return "".join(f"def f{i}():\n    return {i}\n" for i in range(300))
 
 
+@pytest.fixture(autouse=True)
+def no_real_test_run(monkeypatch):
+    """fix_writer records a baseline by running the repo's tests; keep these unit tests offline."""
+    fake = lambda *a, **k: {"output": "", "full_output": "", "passed": True, "returncode": 0}
+    monkeypatch.setattr(fix_writer, "run_tests", fake)
+
+
 @pytest.fixture
 def repo(tmp_path):
     (tmp_path / "m.py").write_text(_big_source())

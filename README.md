@@ -159,6 +159,7 @@ autonomous-bug-fixer/
 
 ## ⚠️ Limitations
 
+- Tests that were already failing before the fix are recorded first and ignored when judging the fix; a fix counts as passing if nothing new breaks and at least one previously failing test now passes
 - Works best on Python repos with pytest
 - Large repos (1000+ files) may hit context limits
 - Requires write access to the repo to open PRs
