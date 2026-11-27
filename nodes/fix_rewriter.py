@@ -11,14 +11,14 @@ to the ORIGINAL file (not stacked on the failed attempt), so a bad attempt
 never poisons the next one and the file can't be truncated.
 """
 
-from langchain_groq import ChatGroq
+from config import get_llm
 from state import BugFixerState
 from tools.github_tools import write_file
 from tools.patch_tools import (
     get_window, parse_patch_response, apply_line_patch, make_diff,
 )
 
-llm = ChatGroq(model="llama-3.3-70b-versatile", temperature=0)
+llm = get_llm()
 
 
 def fix_rewriter_node(state: BugFixerState) -> BugFixerState:

@@ -92,6 +92,7 @@ cp .env.example .env
 Edit `.env`:
 ```
 GROQ_API_KEY=gsk_...   # free key from https://console.groq.com
+# GROQ_MODEL=openai/gpt-oss-120b   # optional: override the model without changing code
 GITHUB_TOKEN=ghp_...
 ```
 
@@ -161,7 +162,7 @@ autonomous-bug-fixer/
 - Works best on Python repos with pytest
 - Large repos (1000+ files) may hit context limits
 - Requires write access to the repo to open PRs
-- Uses Llama 3.3 70B via Groq; smaller models struggle with code fixes
+- Uses `openai/gpt-oss-120b` via Groq by default (set `GROQ_MODEL` to change it); smaller models struggle with code fixes
 - Fixes are applied as line-range patches, so large files are safe, but the bug
   localizer only sees the first ~2000 characters of each candidate file
 - Tests run directly on the host (no container isolation yet), so only run it on repos you trust

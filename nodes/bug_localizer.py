@@ -6,11 +6,12 @@ exactly where the bug is and why it causes the issue.
 """
 
 import os
-from langchain_groq import ChatGroq
+from config import get_llm
 from state import BugFixerState
 from tools.github_tools import read_file
+from tools.llm_utils import extract_json
 
-llm = ChatGroq(model="llama-3.3-70b-versatile", temperature=0)
+llm = get_llm()
 
 
 def bug_localizer_node(state: BugFixerState) -> BugFixerState:
@@ -61,11 +62,7 @@ Be specific. Point to the exact file that needs to be changed."""
 
     try:
         response = llm.invoke(prompt)
-        import json
-
-        content = response.content.strip()
-        content = content.replace("```json", "").replace("```", "").strip()
-        result = json.loads(content)
+        result = extract_json(response.content)
 
         buggy_file = result.get("buggy_file", relevant_files[0])
         bug_explanation = result.get("bug_explanation", "")

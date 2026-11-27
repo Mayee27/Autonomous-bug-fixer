@@ -5,11 +5,12 @@ Clones the repository and uses the LLM to identify
 which files are most likely related to the bug.
 """
 
-from langchain_groq import ChatGroq
+from config import get_llm
 from state import BugFixerState
 from tools.github_tools import clone_repo, get_file_tree
+from tools.llm_utils import extract_json, find_file_paths
 
-llm = ChatGroq(model="llama-3.3-70b-versatile", temperature=0)
+llm = get_llm()
 
 
 def codebase_explorer_node(state: BugFixerState) -> BugFixerState:
@@ -51,15 +52,13 @@ Do NOT include test files, config files, or documentation."""
 
         response = llm.invoke(prompt)
 
-        import json
         try:
-            # Clean response and parse JSON
-            content = response.content.strip()
-            content = content.replace("```json", "").replace("```", "").strip()
-            relevant_files = json.loads(content)
-        except:
-            # Fallback: extract any .py files mentioned
-            relevant_files = []
+            relevant_files = extract_json(response.content)
+            if not isinstance(relevant_files, list):
+                raise ValueError("expected a JSON list of file paths")
+        except ValueError:
+            # Fallback: extract anything that looks like a source file path
+            relevant_files = find_file_paths(response.content)
 
         print(f"  📌 Relevant files identified:")
         for f in relevant_files:

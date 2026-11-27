@@ -102,7 +102,7 @@ export default function App() {
             <span className="logo-icon">⚡</span>
             <span className="logo-text">BugFixer<span className="logo-ai">.ai</span></span>
           </div>
-          <div className="header-tag">Autonomous · LangGraph · GPT-4</div>
+          <div className="header-tag">Autonomous · LangGraph · Groq</div>
         </div>
       </header>
 

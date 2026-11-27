@@ -8,11 +8,11 @@ The model returns a LINE-RANGE PATCH (not the whole file). The patch is applied
 to the full file on disk, so large files can no longer be truncated.
 """
 
-from langchain_groq import ChatGroq
+from config import get_llm
 from state import BugFixerState
 from tools.patch_tools import get_window, parse_patch_response, apply_line_patch
 
-llm = ChatGroq(model="llama-3.3-70b-versatile", temperature=0)
+llm = get_llm()
 
 
 def fix_writer_node(state: BugFixerState) -> BugFixerState:
